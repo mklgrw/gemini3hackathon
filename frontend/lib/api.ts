@@ -4,18 +4,35 @@ const API_BASE = 'http://localhost:8000/api';
 const WS_BASE = 'ws://localhost:8000/ws';
 
 export async function createSession(config: SessionConfig): Promise<string> {
-  const response = await fetch(`${API_BASE}/session/create`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(config),
-  });
+  try {
+    console.log('[API] Creating session with config:', config);
+    console.log('[API] Calling endpoint:', `${API_BASE}/session/create`);
 
-  if (!response.ok) {
-    throw new Error(`Failed to create session: ${response.statusText}`);
+    const response = await fetch(`${API_BASE}/session/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config),
+    });
+
+    console.log('[API] Response status:', response.status);
+    console.log('[API] Response ok:', response.ok);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[API] Error response body:', errorText);
+      throw new Error(`Failed to create session: ${response.statusText} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    console.log('[API] Success! Session ID:', data.session_id);
+    return data.session_id;
+  } catch (error) {
+    console.error('[API] Exception in createSession:', error);
+    if (error instanceof TypeError) {
+      console.error('[API] Network error - is backend running on http://localhost:8000?');
+    }
+    throw error;
   }
-
-  const data = await response.json();
-  return data.session_id;
 }
 
 export function connectToTrial(

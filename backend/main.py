@@ -7,7 +7,10 @@ from typing import Dict
 from models.session import TrialSession
 from models.courtroom import WitnessConfig, WitnessPersonality, WitnessTruthfulness, JudgeMode, OpposingStyle
 from models.jury import JuryPanel, JurorPersona
+from models.case import StructuredCase
 from services.orchestrator import TrialOrchestrator
+from services.gemini import GeminiClient
+from agents.case_parser import CaseParserAgent
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -30,6 +33,20 @@ app.add_middleware(
 
 # In-memory session store (yes, it's global, deal with it)
 sessions: Dict[str, TrialSession] = {}
+
+
+@app.post("/api/case/parse")
+async def parse_case(request: dict) -> StructuredCase:
+    """Parse a case name into structured case data using Gemini"""
+    case_input = request.get("case_input")
+    if not case_input:
+        return {"error": "case_input is required"}
+
+    gemini_client = GeminiClient()
+    parser = CaseParserAgent(gemini_client)
+    structured_case = await parser.parse_case(case_input)
+
+    return structured_case
 
 
 @app.post("/api/session/create")

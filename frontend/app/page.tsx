@@ -4,6 +4,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSession } from '@/lib/api';
 import type { SessionConfig } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function HomePage() {
   const router = useRouter();
@@ -33,126 +45,184 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white">
-      <div className="max-w-4xl mx-auto p-8">
-        <header className="mb-12 text-center">
-          <h1 className="text-5xl font-bold mb-4">Trial Simulation</h1>
-          <p className="text-xl text-slate-300">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
+      <div className="container max-w-5xl mx-auto px-4 py-12 md:py-20">
+        {/* Header */}
+        <header className="mb-12 text-center space-y-4">
+          <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-white">
+            Trial Simulation
+          </h1>
+          <p className="text-xl md:text-2xl text-slate-300 font-light">
             AI-Powered Cross-Examination Training
           </p>
+          <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+            <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Powered by Google Gemini 2.5 Flash</span>
+          </div>
         </header>
 
-        <div className="bg-white/10 backdrop-blur-sm rounded-lg p-8 border border-white/20">
-          <h2 className="text-2xl font-bold mb-6">Configure Your Trial</h2>
-
-          <div className="space-y-6">
+        {/* Main Configuration Card */}
+        <Card className="border-slate-700 bg-slate-900/50 backdrop-blur-sm shadow-2xl">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl text-white">Configure Your Trial</CardTitle>
+            <CardDescription className="text-slate-400">
+              Set up your courtroom simulation with customizable parameters
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
             {/* Case Name */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Case Name</label>
-              <input
+            <div className="space-y-2">
+              <Label htmlFor="case-name" className="text-slate-200">Case Name</Label>
+              <Input
+                id="case-name"
                 type="text"
                 value={config.case_name}
                 onChange={(e) => setConfig({ ...config, case_name: e.target.value })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
+                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-slate-600"
               />
             </div>
 
-            {/* User Side */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Your Role</label>
-              <select
-                value={config.user_side}
-                onChange={(e) => setConfig({ ...config, user_side: e.target.value as 'defense' | 'prosecution' })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
-              >
-                <option value="prosecution">Prosecution</option>
-                <option value="defense">Defense</option>
-              </select>
+            {/* Two Column Layout */}
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Your Role */}
+              <div className="space-y-2">
+                <Label htmlFor="user-side" className="text-slate-200">Your Role</Label>
+                <Select
+                  value={config.user_side}
+                  onValueChange={(value: 'defense' | 'prosecution') =>
+                    setConfig({ ...config, user_side: value })
+                  }
+                >
+                  <SelectTrigger id="user-side" className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="prosecution">Prosecution</SelectItem>
+                    <SelectItem value="defense">Defense</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Witness Personality */}
+              <div className="space-y-2">
+                <Label htmlFor="witness-personality" className="text-slate-200">Witness Personality</Label>
+                <Select
+                  value={config.witness_personality}
+                  onValueChange={(value) =>
+                    setConfig({ ...config, witness_personality: value as SessionConfig['witness_personality'] })
+                  }
+                >
+                  <SelectTrigger id="witness-personality" className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="evasive">Evasive</SelectItem>
+                    <SelectItem value="cooperative">Cooperative</SelectItem>
+                    <SelectItem value="arrogant">Arrogant</SelectItem>
+                    <SelectItem value="nervous">Nervous</SelectItem>
+                    <SelectItem value="rehearsed">Rehearsed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Witness Truthfulness */}
+              <div className="space-y-2">
+                <Label htmlFor="witness-truthfulness" className="text-slate-200">Witness Truthfulness</Label>
+                <Select
+                  value={config.witness_truthfulness}
+                  onValueChange={(value) =>
+                    setConfig({ ...config, witness_truthfulness: value as SessionConfig['witness_truthfulness'] })
+                  }
+                >
+                  <SelectTrigger id="witness-truthfulness" className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="honest">Honest</SelectItem>
+                    <SelectItem value="partially_deceptive">Partially Deceptive</SelectItem>
+                    <SelectItem value="fully_deceptive">Fully Deceptive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Judge Mode */}
+              <div className="space-y-2">
+                <Label htmlFor="judge-mode" className="text-slate-200">Judge Style</Label>
+                <Select
+                  value={config.judge_mode}
+                  onValueChange={(value) =>
+                    setConfig({ ...config, judge_mode: value as SessionConfig['judge_mode'] })
+                  }
+                >
+                  <SelectTrigger id="judge-mode" className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="strict_procedural">Strict Procedural</SelectItem>
+                    <SelectItem value="balanced_realist">Balanced Realist</SelectItem>
+                    <SelectItem value="lenient_flow">Lenient Flow</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            {/* Witness Personality */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Witness Personality</label>
-              <select
-                value={config.witness_personality}
-                onChange={(e) => setConfig({ ...config, witness_personality: e.target.value })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
-              >
-                <option value="evasive">Evasive</option>
-                <option value="cooperative">Cooperative</option>
-                <option value="arrogant">Arrogant</option>
-                <option value="nervous">Nervous</option>
-                <option value="rehearsed">Rehearsed</option>
-              </select>
-            </div>
-
-            {/* Witness Truthfulness */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Witness Truthfulness</label>
-              <select
-                value={config.witness_truthfulness}
-                onChange={(e) => setConfig({ ...config, witness_truthfulness: e.target.value as any })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
-              >
-                <option value="honest">Honest</option>
-                <option value="partially_deceptive">Partially Deceptive</option>
-                <option value="fully_deceptive">Fully Deceptive</option>
-              </select>
-            </div>
-
-            {/* Judge Mode */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Judge Style</label>
-              <select
-                value={config.judge_mode}
-                onChange={(e) => setConfig({ ...config, judge_mode: e.target.value })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
-              >
-                <option value="strict_procedural">Strict Procedural</option>
-                <option value="balanced_realist">Balanced Realist</option>
-                <option value="lenient_flow">Lenient Flow</option>
-              </select>
-            </div>
-
-            {/* Opposing Counsel */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Opposing Counsel Style</label>
-              <select
+            {/* Opposing Counsel - Full Width */}
+            <div className="space-y-2">
+              <Label htmlFor="opposing-style" className="text-slate-200">Opposing Counsel Style</Label>
+              <Select
                 value={config.opposing_style}
-                onChange={(e) => setConfig({ ...config, opposing_style: e.target.value })}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400"
+                onValueChange={(value) =>
+                  setConfig({ ...config, opposing_style: value as SessionConfig['opposing_style'] })
+                }
               >
-                <option value="aggressive_bulldog">Aggressive Bulldog</option>
-                <option value="polished_tactician">Polished Tactician</option>
-                <option value="underqualified_rookie">Underqualified Rookie</option>
-              </select>
+                <SelectTrigger id="opposing-style" className="bg-slate-800/50 border-slate-700 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="aggressive_bulldog">Aggressive Bulldog</SelectItem>
+                  <SelectItem value="polished_tactician">Polished Tactician</SelectItem>
+                  <SelectItem value="underqualified_rookie">Underqualified Rookie</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Background Facts */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Background Facts</label>
-              <textarea
+            <div className="space-y-2">
+              <Label htmlFor="background-facts" className="text-slate-200">Background Facts</Label>
+              <Textarea
+                id="background-facts"
                 value={config.background_facts}
                 onChange={(e) => setConfig({ ...config, background_facts: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 focus:outline-none focus:border-blue-400 resize-none"
+                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-slate-600 resize-none"
                 placeholder="Enter the witness background and case facts..."
               />
             </div>
 
             {/* Start Button */}
-            <button
+            <Button
               onClick={startTrial}
               disabled={loading}
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold text-lg transition-colors"
+              size="lg"
+              className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg shadow-blue-900/50 transition-all duration-200"
             >
-              {loading ? 'Starting Trial...' : 'Begin Cross-Examination'}
-            </button>
-          </div>
-        </div>
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Starting Trial...
+                </span>
+              ) : (
+                'Begin Cross-Examination'
+              )}
+            </Button>
+          </CardContent>
+        </Card>
 
-        <footer className="mt-12 text-center text-slate-400 text-sm">
-          <p>Powered by Google Gemini 2.5 Flash • Built for trial attorneys</p>
+        {/* Footer */}
+        <footer className="mt-12 text-center">
+          <p className="text-sm text-slate-500">
+            Built for trial attorneys to sharpen cross-examination skills
+          </p>
         </footer>
       </div>
     </div>

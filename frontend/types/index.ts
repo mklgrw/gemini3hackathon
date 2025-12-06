@@ -1,6 +1,32 @@
+// Case structure types
+export interface CaseWitness {
+  name: string;
+  role: string;
+  deposition_summary: string;
+}
+
+export interface CaseContradiction {
+  statement_1: string;
+  statement_2: string;
+  source_1: string;
+  source_2: string;
+  severity: 'minor' | 'major' | 'critical';
+}
+
+export interface StructuredCase {
+  case_name: string;
+  fact_narrative: string;
+  witnesses: CaseWitness[];
+  known_contradictions: CaseContradiction[];
+  weak_points: string[];
+  truth_anchors: string[];
+  prosecution_theory: string;
+  defense_theory: string;
+}
+
 // Core trial types
 export interface TranscriptEntry {
-  speaker: 'USER' | 'WITNESS' | 'JUDGE' | 'OPPOSING';
+  speaker: 'USER' | 'WITNESS' | 'JUDGE' | 'OPPOSING' | 'SYSTEM';
   content: string;
   timestamp: number;
 }
