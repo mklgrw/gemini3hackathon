@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { connectToTrial, getSuggestedQuestions } from '@/lib/api';
-import type { TrialMessage, TranscriptEntry } from '@/types';
+import type { TrialMessage, TranscriptEntry, QuestionFeedback } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,7 @@ export default function TrialPage() {
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [latestFeedback, setLatestFeedback] = useState<QuestionFeedback | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
@@ -114,6 +115,11 @@ export default function TrialPage() {
 
     setTranscript((prev) => [...prev, ...entries]);
     setIsLoading(false);
+
+    // Store feedback if present
+    if (msg.feedback) {
+      setLatestFeedback(msg.feedback);
+    }
 
     // Refresh suggestions after witness responds
     if (msg.witness_response) {
@@ -299,6 +305,60 @@ export default function TrialPage() {
             </div>
 
             <Separator className="bg-white/5" />
+
+            {/* Real-Time Feedback */}
+            {latestFeedback && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-light text-neutral-400 uppercase tracking-wider">
+                    Coach Feedback
+                  </h3>
+                  {latestFeedback.is_critical_moment && (
+                    <Badge variant="outline" className="bg-white/10 text-white text-xs border-white/20">
+                      Critical Moment
+                    </Badge>
+                  )}
+                </div>
+
+                <Card className={`p-4 ${latestFeedback.is_critical_moment ? 'bg-white/10 border-white/20' : 'bg-white/5 border-white/10'} space-y-3`}>
+                  {/* Strategic Assessment */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-light text-neutral-400 uppercase tracking-wider">Strategic Assessment</p>
+                    <p className="text-sm text-neutral-200 font-light leading-relaxed">
+                      {latestFeedback.strategic_assessment}
+                    </p>
+                  </div>
+
+                  {/* Missed Opportunities */}
+                  {latestFeedback.missed_opportunities.length > 0 && (
+                    <div className="space-y-2">
+                      <Separator className="bg-white/10" />
+                      <p className="text-xs font-light text-neutral-400 uppercase tracking-wider">Missed Opportunities</p>
+                      <ul className="space-y-1.5">
+                        {latestFeedback.missed_opportunities.map((opportunity, index) => (
+                          <li key={index} className="text-sm text-neutral-300 font-light leading-relaxed flex gap-2">
+                            <span className="text-neutral-500 shrink-0">•</span>
+                            <span>{opportunity}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Next Move Suggestion */}
+                  {latestFeedback.next_move_suggestion && (
+                    <div className="space-y-2">
+                      <Separator className="bg-white/10" />
+                      <p className="text-xs font-light text-neutral-400 uppercase tracking-wider">Next Move</p>
+                      <p className="text-sm text-white font-light leading-relaxed">
+                        {latestFeedback.next_move_suggestion}
+                      </p>
+                    </div>
+                  )}
+                </Card>
+                <Separator className="bg-white/5" />
+              </div>
+            )}
 
             {/* Suggested Questions */}
             {suggestedQuestions.length > 0 && (

@@ -55,10 +55,20 @@ export interface JudgeRuling {
   comment: string;
 }
 
+export interface QuestionFeedback {
+  detail_level: 'brief' | 'detailed';
+  strategic_assessment: string;
+  missed_opportunities: string[];
+  next_move_suggestion: string;
+  is_critical_moment: boolean;
+  error?: string;
+}
+
 export interface TrialMessage {
   witness_response: string | null;
   objection: Objection | null;
   judge_ruling: JudgeRuling | null;
+  feedback?: QuestionFeedback;
   updates: Record<string, any>;
   error?: string;
 }

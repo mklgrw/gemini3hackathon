@@ -4,6 +4,7 @@ from agents.judge import JudgeAgent
 from agents.opposing import OpposingCounselAgent
 from agents.coach import CoachAgent
 from agents.question_suggestion import QuestionSuggestionAgent
+from agents.question_feedback import QuestionFeedbackAgent
 from services.gemini import GeminiClient
 from models.courtroom import ObjectionType
 import time
@@ -46,6 +47,7 @@ class TrialOrchestrator:
         )
         self.coach = CoachAgent(self.gemini)
         self.question_suggester = QuestionSuggestionAgent(self.gemini)
+        self.question_feedback = QuestionFeedbackAgent(self.gemini)
 
         logger.info(f"Orchestrator initialized for session {session.session_id}")
 
@@ -153,10 +155,19 @@ class TrialOrchestrator:
 
             logger.debug(f"Question processed: {len(question)} chars -> {len(witness_response)} chars")
 
+            # Step 4: Generate real-time feedback on this exchange
+            feedback = await self._generate_question_feedback(
+                question=question,
+                witness_response=witness_response,
+                objection_reason=objection_result["reason"] if objection_result else None,
+                judge_comment=judge_ruling["comment"] if judge_ruling else None
+            )
+
             return {
                 "witness_response": witness_response,
                 "objection": objection_result,
                 "judge_ruling": judge_ruling,
+                "feedback": feedback,
                 "updates": {}
             }
 
@@ -385,3 +396,82 @@ Return scores as JSON matching the schema."""
                 "Can you describe what you witnessed on the day in question?",
                 "Is there anything that might affect the accuracy of your testimony?"
             ]
+
+    async def _generate_question_feedback(
+        self,
+        question: str,
+        witness_response: str,
+        objection_reason: str = None,
+        judge_comment: str = None
+    ) -> dict:
+        """
+        Generate real-time feedback on a question-answer exchange.
+
+        Evaluates strategic positioning and missed opportunities in context
+        of the full examination.
+        """
+        try:
+            logger.info("Generating question feedback...")
+
+            # Count number of USER questions so far
+            question_number = sum(1 for entry in self.session.transcript if entry.speaker == "USER")
+
+            # Get full transcript before this question for context
+            full_transcript = self.get_transcript_context(last_n=0)
+
+            # Get witness details
+            witness_name = self.session.selected_witness.name if self.session.selected_witness else "Unknown"
+            witness_role = self.session.selected_witness.role if self.session.selected_witness else "Unknown"
+            witness_background = self.session.witness_config.background_facts or "No background information available."
+
+            # Get case context
+            structured_case = self.session.structured_case
+
+            # Determine which theory is user's vs opposing
+            if self.session.user_side == "prosecution":
+                user_theory = structured_case.prosecution_theory if structured_case else "Establish guilt beyond reasonable doubt"
+                opposing_theory = structured_case.defense_theory if structured_case else "Create reasonable doubt"
+            else:  # defense
+                user_theory = structured_case.defense_theory if structured_case else "Create reasonable doubt"
+                opposing_theory = structured_case.prosecution_theory if structured_case else "Establish guilt beyond reasonable doubt"
+
+            # Get contradictions and weak points
+            contradictions = []
+            if structured_case and structured_case.known_contradictions:
+                contradictions = [
+                    f"{c.statement_1} vs {c.statement_2} (severity: {c.severity})"
+                    for c in structured_case.known_contradictions
+                ]
+
+            weak_points = structured_case.weak_points if structured_case else []
+
+            # Generate feedback
+            feedback = await self.question_feedback.generate_feedback(
+                user_side=self.session.user_side,
+                case_theory=user_theory,
+                opposing_theory=opposing_theory,
+                known_contradictions=contradictions,
+                weak_points=weak_points,
+                full_transcript=full_transcript,
+                current_question=question,
+                witness_response=witness_response,
+                objection=objection_reason,
+                ruling=judge_comment,
+                question_number=question_number
+            )
+
+            logger.info(f"Generated feedback (detail_level: {feedback.get('detail_level')})")
+
+            return feedback
+
+        except Exception as e:
+            logger.error(f"Error generating question feedback: {e}", exc_info=True)
+            # Return minimal fallback feedback on error
+            return {
+                "detail_level": "brief",
+                "strategic_assessment": "Unable to generate feedback due to an error.",
+                "missed_opportunities": [],
+                "next_move_suggestion": "Continue your examination.",
+                "is_critical_moment": False,
+                "error": str(e)
+            }
