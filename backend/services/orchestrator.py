@@ -3,6 +3,7 @@ from agents.witness import WitnessAgent
 from agents.judge import JudgeAgent
 from agents.opposing import OpposingCounselAgent
 from agents.coach import CoachAgent
+from agents.question_suggestion import QuestionSuggestionAgent
 from services.gemini import GeminiClient
 from models.courtroom import ObjectionType
 import time
@@ -25,11 +26,26 @@ class TrialOrchestrator:
         self.session = session
         self.gemini = GeminiClient()
 
-        # Initialize agents
-        self.witness = WitnessAgent(self.gemini, session.witness_config)
-        self.judge = JudgeAgent(self.gemini, session.judge_mode)
-        self.opposing = OpposingCounselAgent(self.gemini, session.opposing_style)
+        # Initialize agents with case context
+        self.witness = WitnessAgent(
+            self.gemini,
+            session.witness_config,
+            session.structured_case,
+            session.selected_witness
+        )
+        self.judge = JudgeAgent(
+            self.gemini,
+            session.judge_mode,
+            session.structured_case
+        )
+        self.opposing = OpposingCounselAgent(
+            self.gemini,
+            session.opposing_style,
+            session.structured_case,
+            session.user_side
+        )
         self.coach = CoachAgent(self.gemini)
+        self.question_suggester = QuestionSuggestionAgent(self.gemini)
 
         logger.info(f"Orchestrator initialized for session {session.session_id}")
 
@@ -303,3 +319,69 @@ Return scores as JSON matching the schema."""
                 "key_insights": ["An error occurred during analysis."],
                 "error": str(e)
             }
+
+    async def generate_question_suggestions(self) -> list[str]:
+        """
+        Generate 2 suggested questions based on current trial state.
+
+        Uses the full case context including theories, contradictions, weak points,
+        witness details, and recent transcript to suggest strategic next questions.
+        """
+        try:
+            logger.info("Generating question suggestions...")
+
+            # Get recent transcript for context (last 10 exchanges)
+            transcript = self.get_transcript_context(last_n=10)
+
+            # Get witness details
+            witness_name = self.session.selected_witness.name if self.session.selected_witness else "Unknown"
+            witness_role = self.session.selected_witness.role if self.session.selected_witness else "Unknown"
+            witness_background = self.session.witness_config.background_facts or "No background information available."
+
+            # Get case context
+            case_name = self.session.case_name
+            structured_case = self.session.structured_case
+
+            # Determine which theory is user's vs opposing
+            if self.session.user_side == "prosecution":
+                user_theory = structured_case.prosecution_theory if structured_case else "Establish guilt beyond reasonable doubt"
+                opposing_theory = structured_case.defense_theory if structured_case else "Create reasonable doubt"
+            else:  # defense
+                user_theory = structured_case.defense_theory if structured_case else "Create reasonable doubt"
+                opposing_theory = structured_case.prosecution_theory if structured_case else "Establish guilt beyond reasonable doubt"
+
+            # Get contradictions and weak points
+            contradictions = []
+            if structured_case and structured_case.known_contradictions:
+                contradictions = [
+                    f"{c.statement_1} vs {c.statement_2} (severity: {c.severity})"
+                    for c in structured_case.known_contradictions
+                ]
+
+            weak_points = structured_case.weak_points if structured_case else []
+
+            # Generate suggestions with full context
+            suggestions = await self.question_suggester.suggest_questions(
+                user_side=self.session.user_side,
+                case_name=case_name,
+                witness_name=witness_name,
+                witness_role=witness_role,
+                witness_background=witness_background,
+                case_theory=user_theory,
+                opposing_theory=opposing_theory,
+                known_contradictions=contradictions,
+                weak_points=weak_points,
+                transcript=transcript
+            )
+
+            logger.info(f"Generated {len(suggestions)} question suggestions")
+
+            return suggestions
+
+        except Exception as e:
+            logger.error(f"Error generating question suggestions: {e}", exc_info=True)
+            # Return fallback generic questions on error
+            return [
+                "Can you describe what you witnessed on the day in question?",
+                "Is there anything that might affect the accuracy of your testimony?"
+            ]

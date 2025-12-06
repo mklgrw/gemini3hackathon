@@ -34,6 +34,7 @@ export interface TranscriptEntry {
 export interface SessionConfig {
   case_name: string;
   user_side: 'defense' | 'prosecution';
+  structured_case?: StructuredCase;  // Full case context for AI agents
   selected_witness: CaseWitness;  // Which witness to cross-examine
   witness_personality: 'evasive' | 'cooperative' | 'arrogant' | 'nervous' | 'rehearsed';
   witness_truthfulness?: 'honest' | 'partially_deceptive' | 'fully_deceptive';

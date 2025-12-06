@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { connectToTrial } from '@/lib/api';
+import { connectToTrial, getSuggestedQuestions } from '@/lib/api';
 import type { TrialMessage, TranscriptEntry } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,6 +19,8 @@ export default function TrialPage() {
   const [question, setQuestion] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
+  const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
@@ -52,6 +54,28 @@ export default function TrialPage() {
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [transcript]);
+
+  useEffect(() => {
+    // Fetch initial suggestions when connected
+    if (connectionStatus === 'connected') {
+      fetchSuggestions();
+    }
+  }, [connectionStatus]);
+
+  const fetchSuggestions = async () => {
+    if (!sessionId) return;
+
+    setLoadingSuggestions(true);
+    try {
+      const suggestions = await getSuggestedQuestions(sessionId);
+      setSuggestedQuestions(suggestions);
+    } catch (error) {
+      console.error('Failed to fetch suggested questions:', error);
+      setSuggestedQuestions([]);
+    } finally {
+      setLoadingSuggestions(false);
+    }
+  };
 
   const handleMessage = (msg: TrialMessage) => {
     const entries: TranscriptEntry[] = [];
@@ -90,23 +114,33 @@ export default function TrialPage() {
 
     setTranscript((prev) => [...prev, ...entries]);
     setIsLoading(false);
+
+    // Refresh suggestions after witness responds
+    if (msg.witness_response) {
+      fetchSuggestions();
+    }
   };
 
-  const askQuestion = () => {
-    if (!question.trim() || !wsRef.current || isLoading) return;
+  const askQuestion = (questionText?: string) => {
+    const finalQuestion = questionText || question;
+    if (!finalQuestion.trim() || !wsRef.current || isLoading) return;
 
     setTranscript((prev) => [
       ...prev,
       {
         speaker: 'USER',
-        content: question,
+        content: finalQuestion,
         timestamp: Date.now(),
       },
     ]);
 
-    wsRef.current.send(JSON.stringify({ question }));
+    wsRef.current.send(JSON.stringify({ question: finalQuestion }));
     setQuestion('');
     setIsLoading(true);
+  };
+
+  const handleSuggestedQuestion = (suggestedQuestion: string) => {
+    setQuestion(suggestedQuestion);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -266,6 +300,32 @@ export default function TrialPage() {
 
             <Separator className="bg-white/5" />
 
+            {/* Suggested Questions */}
+            {suggestedQuestions.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-light text-neutral-400 uppercase tracking-wider">Suggested Questions</h3>
+                  {loadingSuggestions && (
+                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-transparent" />
+                  )}
+                </div>
+                <div className="space-y-2">
+                  {suggestedQuestions.map((suggestion, index) => (
+                    <Card
+                      key={index}
+                      className="p-3 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer group"
+                      onClick={() => handleSuggestedQuestion(suggestion)}
+                    >
+                      <p className="text-sm text-neutral-300 group-hover:text-white font-light leading-relaxed">
+                        {suggestion}
+                      </p>
+                    </Card>
+                  ))}
+                </div>
+                <Separator className="bg-white/5" />
+              </div>
+            )}
+
             <div className="flex-1 flex flex-col gap-4">
               <Textarea
                 value={question}
@@ -277,7 +337,7 @@ export default function TrialPage() {
               />
 
               <Button
-                onClick={askQuestion}
+                onClick={() => askQuestion()}
                 disabled={isLoading || !question.trim() || connectionStatus !== 'connected'}
                 size="lg"
                 className="w-full bg-white hover:bg-neutral-100 text-black font-light tracking-wide h-12 disabled:bg-neutral-900 disabled:text-neutral-600"

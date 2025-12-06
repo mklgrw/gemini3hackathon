@@ -85,3 +85,16 @@ export async function getVerdict(sessionId: string): Promise<VerdictResponse> {
 
   return response.json();
 }
+
+export async function getSuggestedQuestions(sessionId: string): Promise<string[]> {
+  const response = await fetch(`${API_BASE}/session/${sessionId}/suggest-questions`, {
+    method: 'GET',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to get suggested questions: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.suggestions;
+}

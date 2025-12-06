@@ -54,6 +54,15 @@ async def create_session(config: dict):
     """Initialize a new trial session"""
     session_id = str(uuid.uuid4())
 
+    # Parse structured case and selected witness if provided
+    from models.case import CaseWitness
+    structured_case = config.get("structured_case")
+    selected_witness_data = config.get("selected_witness")
+
+    selected_witness = None
+    if selected_witness_data:
+        selected_witness = CaseWitness(**selected_witness_data)
+
     # Create witness config
     witness_config = WitnessConfig(
         personality=WitnessPersonality(config["witness_personality"]),
@@ -108,6 +117,8 @@ async def create_session(config: dict):
         session_id=session_id,
         case_name=config["case_name"],
         user_side=config["user_side"],
+        structured_case=StructuredCase(**structured_case) if structured_case else None,
+        selected_witness=selected_witness,
         witness_config=witness_config,
         judge_mode=JudgeMode(config["judge_mode"]),
         opposing_style=OpposingStyle(config["opposing_style"]),
@@ -165,6 +176,19 @@ async def get_verdict(session_id: str):
         "verdict": verdict,
         "coaching": coaching
     }
+
+
+@app.get("/api/session/{session_id}/suggest-questions")
+async def suggest_questions(session_id: str):
+    """Generate strategic question suggestions based on current trial state"""
+    if session_id not in sessions:
+        return {"error": "Invalid session"}
+
+    session = sessions[session_id]
+    orchestrator = TrialOrchestrator(session)
+    suggestions = await orchestrator.generate_question_suggestions()
+
+    return {"suggestions": suggestions}
 
 
 @app.get("/api/health")
