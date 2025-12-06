@@ -132,7 +132,7 @@ Should you object?"""
                 },
                 "objection_reason": {"type": "string"}
             },
-            "required": ["should_object"]
+            "required": ["should_object", "objection_type", "objection_reason"]
         }
 
         result = await self.client.generate_response(

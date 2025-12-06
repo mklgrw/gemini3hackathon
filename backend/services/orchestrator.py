@@ -99,50 +99,59 @@ class TrialOrchestrator:
             judge_ruling = None
 
             if objection_check.get("should_object"):
-                # Step 2: Judge rules on objection
-                obj_type = ObjectionType(objection_check["objection_type"])
+                # Validate that Gemini provided complete objection data
+                if not objection_check.get("objection_type") or not objection_check.get("objection_reason"):
+                    logger.error(
+                        f"Incomplete objection from Gemini API. Missing fields. "
+                        f"Response: {objection_check}"
+                    )
+                    # Treat as no objection - fail gracefully
+                    objection_check["should_object"] = False
+                else:
+                    # Step 2: Judge rules on objection
+                    obj_type = ObjectionType(objection_check["objection_type"])
 
-                ruling = await self.judge.rule_on_objection(
-                    context,
-                    obj_type,
-                    objection_check["objection_reason"]
-                )
+                    ruling = await self.judge.rule_on_objection(
+                        context,
+                        obj_type,
+                        objection_check["objection_reason"]
+                    )
 
-                objection_result = {
-                    "type": obj_type.value,
-                    "reason": objection_check["objection_reason"]
-                }
-
-                judge_ruling = {
-                    "sustained": ruling.sustained,
-                    "comment": ruling.judge_comment
-                }
-
-                # Add to transcript
-                self.session.transcript.append(TranscriptEntry(
-                    speaker="OPPOSING",
-                    content=f"Objection! {objection_check['objection_reason']}",
-                    timestamp=time.time()
-                ))
-
-                self.session.transcript.append(TranscriptEntry(
-                    speaker="JUDGE",
-                    content=f"{'Sustained' if ruling.sustained else 'Overruled'}. {ruling.judge_comment}",
-                    timestamp=time.time()
-                ))
-
-                if ruling.sustained:
-                    # Question blocked - no witness response
-                    self.session.objection_losses += 1
-                    logger.info(f"Objection sustained: {obj_type.value}")
-                    return {
-                        "witness_response": None,
-                        "objection": objection_result,
-                        "judge_ruling": judge_ruling,
-                        "updates": {
-                            "objection_losses": self.session.objection_losses
-                        }
+                    objection_result = {
+                        "type": obj_type.value,
+                        "reason": objection_check["objection_reason"]
                     }
+
+                    judge_ruling = {
+                        "sustained": ruling.sustained,
+                        "comment": ruling.judge_comment
+                    }
+
+                    # Add to transcript
+                    self.session.transcript.append(TranscriptEntry(
+                        speaker="OPPOSING",
+                        content=f"Objection! {objection_check['objection_reason']}",
+                        timestamp=time.time()
+                    ))
+
+                    self.session.transcript.append(TranscriptEntry(
+                        speaker="JUDGE",
+                        content=f"{'Sustained' if ruling.sustained else 'Overruled'}. {ruling.judge_comment}",
+                        timestamp=time.time()
+                    ))
+
+                    if ruling.sustained:
+                        # Question blocked - no witness response
+                        self.session.objection_losses += 1
+                        logger.info(f"Objection sustained: {obj_type.value}")
+                        return {
+                            "witness_response": None,
+                            "objection": objection_result,
+                            "judge_ruling": judge_ruling,
+                            "updates": {
+                                "objection_losses": self.session.objection_losses
+                            }
+                        }
 
             # Step 3: Witness responds (no sustained objection)
             witness_response = await self.witness.respond(context, question)

@@ -92,9 +92,7 @@ Return as JSON with an array of exactly 2 questions."""
             "properties": {
                 "questions": {
                     "type": "array",
-                    "items": {"type": "string"},
-                    "minItems": 2,
-                    "maxItems": 2
+                    "items": {"type": "string"}
                 }
             },
             "required": ["questions"]
