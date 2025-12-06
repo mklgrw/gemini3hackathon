@@ -1,0 +1,65 @@
+// Core trial types
+export interface TranscriptEntry {
+  speaker: 'USER' | 'WITNESS' | 'JUDGE' | 'OPPOSING';
+  content: string;
+  timestamp: number;
+}
+
+export interface SessionConfig {
+  case_name: string;
+  user_side: 'defense' | 'prosecution';
+  witness_personality: 'evasive' | 'cooperative' | 'arrogant' | 'nervous' | 'rehearsed';
+  witness_truthfulness?: 'honest' | 'partially_deceptive' | 'fully_deceptive';
+  memory_quality?: number;
+  hostility_level?: number;
+  background_facts?: string;
+  judge_mode: 'strict_procedural' | 'balanced_realist' | 'lenient_flow';
+  opposing_style: 'aggressive_bulldog' | 'polished_tactician' | 'underqualified_rookie';
+}
+
+export interface Objection {
+  type: 'relevance' | 'foundation' | 'leading' | 'argumentative' | 'compound' | 'badgering';
+  reason: string;
+}
+
+export interface JudgeRuling {
+  sustained: boolean;
+  comment: string;
+}
+
+export interface TrialMessage {
+  witness_response: string | null;
+  objection: Objection | null;
+  judge_ruling: JudgeRuling | null;
+  updates: Record<string, any>;
+  error?: string;
+}
+
+export interface Verdict {
+  guilty_votes: number;
+  not_guilty_votes: number;
+  verdict: 'GUILTY' | 'NOT GUILTY' | 'ERROR';
+  avg_persuasion: number;
+  error?: string;
+}
+
+export interface SkillRatings {
+  question_sequencing: number;
+  impeachment_timing: number;
+  emotional_modulation: number;
+  tactical_patience: number;
+}
+
+export interface Coaching {
+  sequence_analysis: string;
+  missed_opportunities: string[];
+  rhetorical_mistakes: string[];
+  skill_ratings: SkillRatings;
+  key_insights: string[];
+  error?: string;
+}
+
+export interface VerdictResponse {
+  verdict: Verdict;
+  coaching: Coaching;
+}

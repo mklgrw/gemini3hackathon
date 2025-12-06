@@ -1,6 +1,8 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 import uuid
+import logging
+import os
 from typing import Dict
 from models.session import TrialSession
 from models.courtroom import WitnessConfig, WitnessPersonality, WitnessTruthfulness, JudgeMode, OpposingStyle
@@ -11,11 +13,16 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
+# Configure logging
+logger = logging.getLogger(__name__)
+
 app = FastAPI(title="Trial Simulation API")
 
+# CORS configuration from environment variable
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[origin.strip() for origin in cors_origins],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -118,9 +125,9 @@ async def trial_websocket(websocket: WebSocket, session_id: str):
             await websocket.send_json(response)
 
     except WebSocketDisconnect:
-        print(f"WebSocket disconnected for session {session_id}")
+        logger.info(f"WebSocket disconnected for session {session_id}")
     except Exception as e:
-        print(f"WebSocket error: {e}")
+        logger.error(f"WebSocket error: {e}", exc_info=True)
         await websocket.send_json({"error": str(e)})
     finally:
         await websocket.close()

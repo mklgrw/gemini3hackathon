@@ -1,5 +1,6 @@
 import google.generativeai as genai
 import os
+import asyncio
 from typing import Optional
 
 
@@ -34,7 +35,9 @@ class GeminiClient:
             config["response_mime_type"] = "application/json"
             config["response_schema"] = response_schema
 
-        response = model.generate_content(
+        # Wrap synchronous API call in thread to avoid blocking event loop
+        response = await asyncio.to_thread(
+            model.generate_content,
             user_prompt,
             generation_config=config
         )
