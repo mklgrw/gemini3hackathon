@@ -125,32 +125,32 @@ export default function TrialPage() {
       USER: {
         badge: 'You',
         badgeVariant: 'default' as const,
-        cardClass: 'bg-blue-950/40 border-blue-800/50',
-        textClass: 'text-slate-100',
+        cardClass: 'bg-white/5 border-white/10',
+        textClass: 'text-white',
       },
       WITNESS: {
         badge: 'Witness',
-        badgeVariant: 'secondary' as const,
-        cardClass: 'bg-slate-800/50 border-slate-700',
-        textClass: 'text-slate-200',
+        badgeVariant: 'outline' as const,
+        cardClass: 'bg-neutral-950/50 border-white/10',
+        textClass: 'text-neutral-200',
       },
       JUDGE: {
         badge: 'Judge',
-        badgeVariant: 'outline' as const,
-        cardClass: 'bg-purple-950/30 border-purple-800/50',
-        textClass: 'text-purple-100',
+        badgeVariant: 'secondary' as const,
+        cardClass: 'bg-neutral-900/50 border-white/5',
+        textClass: 'text-neutral-100',
       },
       OPPOSING: {
         badge: 'Opposing Counsel',
-        badgeVariant: 'destructive' as const,
-        cardClass: 'bg-red-950/30 border-red-800/50',
-        textClass: 'text-red-100',
+        badgeVariant: 'outline' as const,
+        cardClass: 'bg-neutral-950/30 border-white/10',
+        textClass: 'text-neutral-300',
       },
       SYSTEM: {
         badge: 'System',
         badgeVariant: 'outline' as const,
-        cardClass: 'bg-yellow-950/30 border-yellow-800/50',
-        textClass: 'text-yellow-100',
+        cardClass: 'bg-neutral-900/30 border-white/5',
+        textClass: 'text-neutral-400',
       },
     };
     return configs[speaker as keyof typeof configs] || configs.WITNESS;
@@ -158,13 +158,13 @@ export default function TrialPage() {
 
   if (connectionStatus === 'error') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
-        <Card className="max-w-md p-8 bg-slate-900/50 border-slate-700 text-center space-y-4">
-          <h1 className="text-2xl font-bold text-white">Connection Error</h1>
-          <p className="text-slate-300">Failed to connect to the trial session.</p>
+      <div className="min-h-screen flex items-center justify-center bg-black">
+        <Card className="max-w-md p-8 bg-neutral-950/50 border-white/10 text-center space-y-6">
+          <h1 className="text-2xl font-light text-white tracking-wide">Connection Error</h1>
+          <p className="text-neutral-400 text-sm">Failed to connect to the trial session.</p>
           <Button
             onClick={() => router.push('/')}
-            className="w-full"
+            className="w-full bg-white hover:bg-neutral-100 text-black"
           >
             Back to Home
           </Button>
@@ -174,29 +174,29 @@ export default function TrialPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
+    <div className="h-screen flex flex-col bg-black">
       {/* Header */}
-      <header className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 md:px-6 py-4">
+      <header className="bg-neutral-950/50 backdrop-blur-sm border-b border-white/5 px-4 md:px-6 py-5">
         <div className="flex items-center justify-between max-w-screen-2xl mx-auto">
           <div className="space-y-1">
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-lg md:text-xl font-light text-white tracking-wide">
               Cross-Examination in Progress
             </h1>
-            <p className="text-xs md:text-sm text-slate-400">
-              Session ID: <span className="font-mono">{sessionId.slice(0, 12)}...</span>
+            <p className="text-xs text-neutral-500 uppercase tracking-wider">
+              Session <span className="font-mono">{sessionId.slice(0, 12)}...</span>
             </p>
           </div>
           <div className="flex items-center gap-3 md:gap-4">
             <div className="flex items-center gap-2">
-              <div className={`h-2 w-2 rounded-full ${connectionStatus === 'connected' ? 'bg-emerald-500 animate-pulse' : 'bg-yellow-500'}`} />
-              <span className="hidden sm:inline text-sm text-slate-300">
-                {connectionStatus === 'connected' ? 'Connected' : 'Connecting...'}
+              <div className={`h-1.5 w-1.5 rounded-full ${connectionStatus === 'connected' ? 'bg-white animate-pulse' : 'bg-neutral-500'}`} />
+              <span className="hidden sm:inline text-xs text-neutral-400 uppercase tracking-wider">
+                {connectionStatus === 'connected' ? 'Live' : 'Connecting'}
               </span>
             </div>
             <Button
               onClick={endTrial}
               variant="default"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-white hover:bg-neutral-100 text-black text-sm font-light tracking-wide"
             >
               End & Get Verdict
             </Button>
@@ -207,13 +207,14 @@ export default function TrialPage() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Transcript */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6">
-          <div className="max-w-4xl mx-auto space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-8 scrollbar-thin">
+          <div className="max-w-3xl mx-auto space-y-3">
             {transcript.length === 0 && (
-              <div className="text-center text-slate-400 mt-20 space-y-3">
-                <div className="text-6xl mb-4">⚖️</div>
-                <p className="text-lg font-medium text-slate-300">The courtroom is ready.</p>
-                <p className="text-sm">Begin your cross-examination by asking your first question.</p>
+              <div className="text-center text-neutral-500 mt-32 space-y-4">
+                <div className="text-5xl mb-6">⚖</div>
+                <p className="text-base font-light text-neutral-400 tracking-wide">The courtroom is ready.</p>
+                <div className="h-px w-12 mx-auto bg-white/10" />
+                <p className="text-xs text-neutral-600 uppercase tracking-wider">Begin your cross-examination</p>
               </div>
             )}
 
@@ -222,13 +223,13 @@ export default function TrialPage() {
               return (
                 <Card
                   key={i}
-                  className={`p-4 ${config.cardClass} transition-all duration-200 hover:scale-[1.01]`}
+                  className={`p-5 ${config.cardClass} transition-all duration-150 hover:border-white/20 shadow-premium`}
                 >
-                  <div className="flex items-start gap-3">
-                    <Badge variant={config.badgeVariant} className="mt-0.5 shrink-0">
+                  <div className="flex items-start gap-4">
+                    <Badge variant={config.badgeVariant} className="mt-1 shrink-0 font-light text-xs uppercase tracking-wider">
                       {config.badge}
                     </Badge>
-                    <div className={`flex-1 ${config.textClass} whitespace-pre-wrap leading-relaxed`}>
+                    <div className={`flex-1 ${config.textClass} whitespace-pre-wrap leading-relaxed font-light`}>
                       {entry.content}
                     </div>
                   </div>
@@ -237,13 +238,13 @@ export default function TrialPage() {
             })}
 
             {isLoading && (
-              <div className="flex items-center gap-3 text-slate-400 italic p-4">
+              <div className="flex items-center gap-3 text-neutral-500 p-5">
                 <div className="flex gap-1.5">
-                  <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
-                <span className="text-sm">Processing response...</span>
+                <span className="text-xs font-light uppercase tracking-wider">Processing response</span>
               </div>
             )}
 
@@ -251,26 +252,26 @@ export default function TrialPage() {
           </div>
         </div>
 
-        <Separator orientation="vertical" className="bg-slate-700/50" />
+        <Separator orientation="vertical" className="bg-white/5" />
 
         {/* Question Input Panel */}
-        <div className="w-full md:w-[400px] bg-slate-900/50 backdrop-blur-sm p-4 md:p-6 flex flex-col">
-          <div className="space-y-4 flex-1 flex flex-col">
-            <div>
-              <h2 className="text-lg font-semibold text-white mb-1">Your Question</h2>
-              <p className="text-xs text-slate-400">
+        <div className="w-full md:w-[420px] bg-neutral-950/30 backdrop-blur-sm p-6 flex flex-col border-l border-white/5">
+          <div className="space-y-6 flex-1 flex flex-col">
+            <div className="space-y-1">
+              <h2 className="text-sm font-light text-white uppercase tracking-wider">Your Question</h2>
+              <p className="text-xs text-neutral-600">
                 {transcript.filter(e => e.speaker === 'USER').length} questions asked
               </p>
             </div>
 
-            <Separator className="bg-slate-700/50" />
+            <Separator className="bg-white/5" />
 
-            <div className="flex-1 flex flex-col gap-3">
+            <div className="flex-1 flex flex-col gap-4">
               <Textarea
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 onKeyDown={handleKeyPress}
-                className="flex-1 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-slate-600 resize-none min-h-[200px]"
+                className="flex-1 bg-black border-white/10 text-white placeholder:text-neutral-600 focus-visible:ring-white/20 focus-visible:border-white/30 resize-none min-h-[240px] font-light"
                 placeholder="Type your question to the witness...&#10;&#10;Press Enter to send&#10;Shift+Enter for new line"
                 disabled={isLoading || connectionStatus !== 'connected'}
               />
@@ -279,12 +280,12 @@ export default function TrialPage() {
                 onClick={askQuestion}
                 disabled={isLoading || !question.trim() || connectionStatus !== 'connected'}
                 size="lg"
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                className="w-full bg-white hover:bg-neutral-100 text-black font-light tracking-wide h-12 disabled:bg-neutral-900 disabled:text-neutral-600"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    Awaiting Response...
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                    Awaiting Response
                   </span>
                 ) : (
                   'Ask Question'

@@ -1,7 +1,32 @@
-import type { SessionConfig, TrialMessage, VerdictResponse } from '@/types';
+import type { SessionConfig, TrialMessage, VerdictResponse, StructuredCase } from '@/types';
 
 const API_BASE = 'http://localhost:8000/api';
 const WS_BASE = 'ws://localhost:8000/ws';
+
+export async function parseCase(caseInput: string): Promise<StructuredCase> {
+  try {
+    console.log('[API] Parsing case:', caseInput);
+
+    const response = await fetch(`${API_BASE}/case/parse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ case_input: caseInput }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[API] Parse error:', errorText);
+      throw new Error(`Failed to parse case: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log('[API] Case parsed successfully');
+    return data;
+  } catch (error) {
+    console.error('[API] Exception in parseCase:', error);
+    throw error;
+  }
+}
 
 export async function createSession(config: SessionConfig): Promise<string> {
   try {
