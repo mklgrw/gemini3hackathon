@@ -144,10 +144,20 @@ class TrialOrchestrator:
                         # Question blocked - no witness response
                         self.session.objection_losses += 1
                         logger.info(f"Objection sustained: {obj_type.value}")
+
+                        # Generate feedback even when sustained - valuable coaching opportunity
+                        feedback = await self._generate_question_feedback(
+                            question=question,
+                            witness_response=None,  # No response due to sustained objection
+                            objection_reason=objection_result["reason"],
+                            judge_comment=judge_ruling["comment"]
+                        )
+
                         return {
                             "witness_response": None,
                             "objection": objection_result,
                             "judge_ruling": judge_ruling,
+                            "feedback": feedback,
                             "updates": {
                                 "objection_losses": self.session.objection_losses
                             }

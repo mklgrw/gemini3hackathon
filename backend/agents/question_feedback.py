@@ -102,6 +102,7 @@ ADAPTIVE DETAIL LEVEL:
 - If this is a solid, routine question with good positioning → brief feedback (1-2 sentences)
 - If there's a significant strategic error or missed opportunity → detailed feedback (explain why, what instead, impact)
 - If this is a critical moment (exploiting contradiction, impeachment) → detailed tactical analysis
+- If objection was SUSTAINED (no witness response) → detailed coaching on why the question failed and how to rephrase
 
 Return JSON with:
 - detail_level: "brief" or "detailed"
