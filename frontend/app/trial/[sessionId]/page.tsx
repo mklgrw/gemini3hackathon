@@ -246,59 +246,120 @@ export default function TrialPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Transcript */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-8 scrollbar-thin">
-          <div className="max-w-3xl mx-auto space-y-3">
-            {transcript.length === 0 && (
-              <div className="text-center text-neutral-500 mt-32 space-y-4">
-                <div className="text-5xl mb-6">⚖</div>
-                <p className="text-base font-light text-neutral-400 tracking-wide">The courtroom is ready.</p>
-                <div className="h-px w-12 mx-auto bg-white/10" />
-                <p className="text-xs text-neutral-600 uppercase tracking-wider">Begin your cross-examination</p>
-              </div>
-            )}
-
-            {transcript.map((entry, i) => {
-              const config = getSpeakerConfig(entry.speaker);
-              return (
-                <Card
-                  key={i}
-                  className={`p-5 ${config.cardClass} transition-all duration-150 hover:border-white/20 shadow-premium`}
-                >
-                  <div className="flex items-start gap-4">
-                    <Badge variant={config.badgeVariant} className="mt-1 shrink-0 font-light text-xs uppercase tracking-wider">
-                      {config.badge}
-                    </Badge>
-                    <div className={`flex-1 ${config.textClass} whitespace-pre-wrap leading-relaxed font-light`}>
-                      {entry.content}
-                    </div>
-                  </div>
-                </Card>
-              );
-            })}
-
-            {isLoading && (
-              <div className="flex items-center gap-3 text-neutral-500 p-5">
-                <div className="flex gap-1.5">
-                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+        {/* Left Column: Transcript + Chat */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Transcript */}
+          <div className="flex-1 overflow-y-auto px-4 md:px-8 py-8 scrollbar-thin">
+            <div className="max-w-3xl mx-auto space-y-3 pb-8">
+              {transcript.length === 0 && (
+                <div className="text-center text-neutral-500 mt-32 space-y-4">
+                  <div className="text-5xl mb-6">⚖</div>
+                  <p className="text-base font-light text-neutral-400 tracking-wide">The courtroom is ready.</p>
+                  <div className="h-px w-12 mx-auto bg-white/10" />
+                  <p className="text-xs text-neutral-600 uppercase tracking-wider">Begin your cross-examination</p>
                 </div>
-                <span className="text-xs font-light uppercase tracking-wider">Processing response</span>
-              </div>
-            )}
+              )}
 
-            <div ref={transcriptEndRef} />
+              {transcript.map((entry, i) => {
+                const config = getSpeakerConfig(entry.speaker);
+                return (
+                  <Card
+                    key={i}
+                    className={`p-5 ${config.cardClass} transition-all duration-150 hover:border-white/20 shadow-premium`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <Badge variant={config.badgeVariant} className="mt-1 shrink-0 font-light text-xs uppercase tracking-wider">
+                        {config.badge}
+                      </Badge>
+                      <div className={`flex-1 ${config.textClass} whitespace-pre-wrap leading-relaxed font-light`}>
+                        {entry.content}
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+
+              {isLoading && (
+                <div className="flex items-center gap-3 text-neutral-500 p-5">
+                  <div className="flex gap-1.5">
+                    <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                  <span className="text-xs font-light uppercase tracking-wider">Processing response</span>
+                </div>
+              )}
+
+              <div ref={transcriptEndRef} />
+            </div>
+          </div>
+
+          {/* Chat Section */}
+          <div className="border-t border-white/5 bg-neutral-950/50 backdrop-blur-sm">
+            <div className="px-4 md:px-8 py-4">
+              {/* Suggested Questions */}
+              {suggestedQuestions.length > 0 && (
+                <div className="mb-4 space-y-3 max-w-3xl mx-auto">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-light text-neutral-400 uppercase tracking-wider">Suggested Questions</h3>
+                    {loadingSuggestions && (
+                      <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-transparent" />
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {suggestedQuestions.map((suggestion, index) => (
+                      <Card
+                        key={index}
+                        className="p-3 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer group"
+                        onClick={() => handleSuggestedQuestion(suggestion)}
+                      >
+                        <p className="text-sm text-neutral-300 group-hover:text-white font-light leading-relaxed line-clamp-2">
+                          {suggestion}
+                        </p>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Chat Input */}
+              <div className="flex gap-3 items-end max-w-3xl mx-auto">
+                <Textarea
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  className="flex-1 bg-black border-white/10 text-white placeholder:text-neutral-600 focus-visible:ring-white/20 focus-visible:border-white/30 resize-none min-h-[60px] max-h-[120px] font-light"
+                  placeholder="Type your question to the witness... (Press Enter to send, Shift+Enter for new line)"
+                  disabled={isLoading || connectionStatus !== 'connected'}
+                />
+
+                <Button
+                  onClick={() => askQuestion()}
+                  disabled={isLoading || !question.trim() || connectionStatus !== 'connected'}
+                  size="lg"
+                  className="bg-white hover:bg-neutral-100 text-black font-light tracking-wide h-[60px] px-8 disabled:bg-neutral-900 disabled:text-neutral-600"
+                >
+                  {isLoading ? (
+                    <span className="flex items-center gap-2">
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                      Processing
+                    </span>
+                  ) : (
+                    'Ask'
+                  )}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
         <Separator orientation="vertical" className="bg-white/5" />
 
-        {/* Question Input Panel */}
-        <div className="w-full md:w-[420px] bg-neutral-950/30 backdrop-blur-sm p-6 flex flex-col border-l border-white/5">
-          <div className="space-y-6 flex-1 flex flex-col">
+        {/* Feedback Panel - Right Side (Full Height) */}
+        <div className="w-full md:w-[420px] bg-neutral-950/30 backdrop-blur-sm p-6 flex flex-col border-l border-white/5 overflow-y-auto">
+          <div className="space-y-4">
             <div className="space-y-1">
-              <h2 className="text-sm font-light text-white uppercase tracking-wider">Your Question</h2>
+              <h2 className="text-sm font-light text-white uppercase tracking-wider">Coach Feedback</h2>
               <p className="text-xs text-neutral-600">
                 {transcript.filter(e => e.speaker === 'USER').length} questions asked
               </p>
@@ -307,11 +368,11 @@ export default function TrialPage() {
             <Separator className="bg-white/5" />
 
             {/* Real-Time Feedback */}
-            {latestFeedback && (
+            {latestFeedback ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-light text-neutral-400 uppercase tracking-wider">
-                    Coach Feedback
+                    Latest Feedback
                   </h3>
                   {latestFeedback.is_critical_moment && (
                     <Badge variant="outline" className="bg-white/10 text-white text-xs border-white/20">
@@ -356,62 +417,13 @@ export default function TrialPage() {
                     </div>
                   )}
                 </Card>
-                <Separator className="bg-white/5" />
+              </div>
+            ) : (
+              <div className="text-center text-neutral-600 py-12 space-y-3">
+                <div className="text-3xl">💡</div>
+                <p className="text-xs font-light uppercase tracking-wider">Feedback will appear here</p>
               </div>
             )}
-
-            {/* Suggested Questions */}
-            {suggestedQuestions.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-light text-neutral-400 uppercase tracking-wider">Suggested Questions</h3>
-                  {loadingSuggestions && (
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-transparent" />
-                  )}
-                </div>
-                <div className="space-y-2">
-                  {suggestedQuestions.map((suggestion, index) => (
-                    <Card
-                      key={index}
-                      className="p-3 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer group"
-                      onClick={() => handleSuggestedQuestion(suggestion)}
-                    >
-                      <p className="text-sm text-neutral-300 group-hover:text-white font-light leading-relaxed">
-                        {suggestion}
-                      </p>
-                    </Card>
-                  ))}
-                </div>
-                <Separator className="bg-white/5" />
-              </div>
-            )}
-
-            <div className="flex-1 flex flex-col gap-4">
-              <Textarea
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={handleKeyPress}
-                className="flex-1 bg-black border-white/10 text-white placeholder:text-neutral-600 focus-visible:ring-white/20 focus-visible:border-white/30 resize-none min-h-[240px] font-light"
-                placeholder="Type your question to the witness...&#10;&#10;Press Enter to send&#10;Shift+Enter for new line"
-                disabled={isLoading || connectionStatus !== 'connected'}
-              />
-
-              <Button
-                onClick={() => askQuestion()}
-                disabled={isLoading || !question.trim() || connectionStatus !== 'connected'}
-                size="lg"
-                className="w-full bg-white hover:bg-neutral-100 text-black font-light tracking-wide h-12 disabled:bg-neutral-900 disabled:text-neutral-600"
-              >
-                {isLoading ? (
-                  <span className="flex items-center gap-2">
-                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black border-t-transparent" />
-                    Awaiting Response
-                  </span>
-                ) : (
-                  'Ask Question'
-                )}
-              </Button>
-            </div>
           </div>
         </div>
       </div>
