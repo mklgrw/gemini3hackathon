@@ -134,8 +134,8 @@ function ResultsContent() {
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Skill Assessment</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(coaching.skill_ratings).map(([skill, score]) => {
-                  const percentage = (score / 10) * 100;
+                {Object.entries(coaching.skill_ratings).map(([skill, rating]) => {
+                  const percentage = (rating.score / 10) * 100;
                   const skillLabel = skill
                     .split('_')
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
@@ -145,9 +145,12 @@ function ResultsContent() {
                     <div key={skill} className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{skillLabel}</span>
-                        <span className="font-bold">{score}/10</span>
+                        <span className="font-bold">{rating.score}/10</span>
                       </div>
                       <Progress value={percentage} className="h-2" />
+                      {rating.justification && (
+                        <p className="text-xs text-muted-foreground">{rating.justification}</p>
+                      )}
                     </div>
                   );
                 })}
@@ -156,19 +159,58 @@ function ResultsContent() {
 
             <Separator />
 
+            {/* Strengths */}
+            {coaching.strengths && coaching.strengths.length > 0 && (
+              <>
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-green-600">What You Did Well</h3>
+                  <div className="space-y-3">
+                    {coaching.strengths.map((strength, index) => (
+                      <div key={index} className="p-3 bg-green-50 border border-green-200 rounded-md space-y-2">
+                        <p className="text-sm font-medium">{strength.what}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Why:</strong> {strength.why}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Impact:</strong> {strength.impact}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <Separator />
+              </>
+            )}
+
+            {/* Critical Weaknesses */}
+            {coaching.critical_weaknesses && coaching.critical_weaknesses.length > 0 && (
+              <>
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-red-600">Critical Areas for Improvement</h3>
+                  <div className="space-y-3">
+                    {coaching.critical_weaknesses.map((weakness, index) => (
+                      <div key={index} className="p-3 bg-red-50 border border-red-200 rounded-md space-y-2">
+                        <p className="text-sm font-medium">{weakness.what}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Why it hurt:</strong> {weakness.why}</p>
+                        <p className="text-xs text-muted-foreground"><strong>How to fix:</strong> {weakness.how_to_fix}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <Separator />
+              </>
+            )}
+
             {/* Missed Opportunities */}
             {coaching.missed_opportunities && coaching.missed_opportunities.length > 0 && (
               <>
                 <div className="space-y-3">
                   <h3 className="text-lg font-semibold">Missed Opportunities</h3>
-                  <ul className="space-y-2">
+                  <div className="space-y-3">
                     {coaching.missed_opportunities.map((opportunity, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="text-muted-foreground mt-1">•</span>
-                        <span className="text-sm leading-relaxed flex-1">{opportunity}</span>
-                      </li>
+                      <div key={index} className="p-3 bg-yellow-50 border border-yellow-200 rounded-md space-y-2">
+                        <p className="text-sm font-medium">{opportunity.opportunity}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Why it mattered:</strong> {opportunity.why_it_mattered}</p>
+                        <p className="text-xs text-muted-foreground"><strong>How to exploit:</strong> {opportunity.how_to_exploit}</p>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
                 <Separator />
               </>
@@ -179,14 +221,15 @@ function ResultsContent() {
               <>
                 <div className="space-y-3">
                   <h3 className="text-lg font-semibold">Rhetorical Mistakes</h3>
-                  <ul className="space-y-2">
+                  <div className="space-y-3">
                     {coaching.rhetorical_mistakes.map((mistake, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="text-destructive mt-1">•</span>
-                        <span className="text-sm leading-relaxed flex-1">{mistake}</span>
-                      </li>
+                      <div key={index} className="p-3 bg-orange-50 border border-orange-200 rounded-md space-y-2">
+                        <p className="text-sm font-medium">{mistake.mistake}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Why problematic:</strong> {mistake.why_problematic}</p>
+                        <p className="text-xs text-muted-foreground"><strong>Better approach:</strong> {mistake.better_approach}</p>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
                 <Separator />
               </>

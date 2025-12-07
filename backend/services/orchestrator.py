@@ -272,9 +272,9 @@ Return scores as JSON matching the schema."""
                 schema = {
                     "type": "object",
                     "properties": {
-                        "witness_credibility": {"type": "number", "minimum": 0, "maximum": 1},
-                        "lawyer_performance": {"type": "number", "minimum": 0, "maximum": 1},
-                        "persuasion_level": {"type": "number", "minimum": 0, "maximum": 1}
+                        "witness_credibility": {"type": "number"},
+                        "lawyer_performance": {"type": "number"},
+                        "persuasion_level": {"type": "number"}
                     },
                     "required": ["witness_credibility", "lawyer_performance", "persuasion_level"]
                 }

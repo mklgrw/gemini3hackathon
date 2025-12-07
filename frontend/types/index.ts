@@ -81,17 +81,48 @@ export interface Verdict {
   error?: string;
 }
 
+export interface SkillRating {
+  score: number;
+  justification: string;
+}
+
 export interface SkillRatings {
-  question_sequencing: number;
-  impeachment_timing: number;
-  emotional_modulation: number;
-  tactical_patience: number;
+  question_sequencing: SkillRating;
+  impeachment_timing: SkillRating;
+  emotional_modulation: SkillRating;
+  tactical_patience: SkillRating;
+}
+
+export interface Strength {
+  what: string;
+  why: string;
+  impact: string;
+}
+
+export interface CriticalWeakness {
+  what: string;
+  why: string;
+  how_to_fix: string;
+}
+
+export interface RhetoricalMistake {
+  mistake: string;
+  why_problematic: string;
+  better_approach: string;
+}
+
+export interface MissedOpportunity {
+  opportunity: string;
+  why_it_mattered: string;
+  how_to_exploit: string;
 }
 
 export interface Coaching {
+  strengths: Strength[];
+  critical_weaknesses: CriticalWeakness[];
   sequence_analysis: string;
-  missed_opportunities: string[];
-  rhetorical_mistakes: string[];
+  missed_opportunities: MissedOpportunity[];
+  rhetorical_mistakes: RhetoricalMistake[];
   skill_ratings: SkillRatings;
   key_insights: string[];
   error?: string;

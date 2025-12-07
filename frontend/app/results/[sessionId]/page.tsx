@@ -128,15 +128,85 @@ export default function ResultsPage() {
         {/* Coaching Feedback */}
         <Card className="bg-neutral-950/50 border-white/10 backdrop-blur-sm shadow-premium-lg">
           <CardHeader className="border-b border-white/5 pb-6">
-            <CardTitle className="text-2xl font-light text-white tracking-wide">Expert Coaching Analysis</CardTitle>
-            <CardDescription className="text-neutral-500 text-sm">Detailed breakdown of your performance</CardDescription>
+            <CardTitle className="text-2xl font-light text-white tracking-wide">Elite Trial Attorney Feedback</CardTitle>
+            <CardDescription className="text-neutral-500 text-sm">Comprehensive analysis from an expert perspective</CardDescription>
           </CardHeader>
           <CardContent className="space-y-10 pt-8">
+            {/* Strengths */}
+            {coaching.strengths && coaching.strengths.length > 0 && (
+              <>
+                <div>
+                  <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+                    <span className="text-green-500">✓</span> What You Did Well
+                  </h3>
+                  <div className="space-y-4">
+                    {coaching.strengths.map((strength, i) => (
+                      <Card
+                        key={i}
+                        className="bg-green-950/20 border-green-500/20 p-6 hover:border-green-500/30 transition-all shadow-premium"
+                      >
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-xs text-green-400 uppercase tracking-wider font-light">What</span>
+                            <p className="text-neutral-100 leading-relaxed font-light mt-1">{strength.what}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-green-400 uppercase tracking-wider font-light">Why It Worked</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{strength.why}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-green-400 uppercase tracking-wider font-light">Impact</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{strength.impact}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+                <Separator className="bg-white/5" />
+              </>
+            )}
+
+            {/* Critical Weaknesses */}
+            {coaching.critical_weaknesses && coaching.critical_weaknesses.length > 0 && (
+              <>
+                <div>
+                  <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+                    <span className="text-red-500">!</span> Critical Areas for Improvement
+                  </h3>
+                  <div className="space-y-4">
+                    {coaching.critical_weaknesses.map((weakness, i) => (
+                      <Card
+                        key={i}
+                        className="bg-red-950/20 border-red-500/20 p-6 hover:border-red-500/30 transition-all shadow-premium"
+                      >
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-xs text-red-400 uppercase tracking-wider font-light">What Went Wrong</span>
+                            <p className="text-neutral-100 leading-relaxed font-light mt-1">{weakness.what}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-red-400 uppercase tracking-wider font-light">Why It Hurt Your Case</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{weakness.why}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-red-400 uppercase tracking-wider font-light">How to Fix It</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{weakness.how_to_fix}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+                <Separator className="bg-white/5" />
+              </>
+            )}
+
             {/* Skill Ratings */}
             <div>
               <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider">Skill Ratings</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {Object.entries(coaching.skill_ratings).map(([skill, score]) => (
+                {Object.entries(coaching.skill_ratings).map(([skill, rating]) => (
                   <Card key={skill} className="bg-black/50 border-white/10 p-5 shadow-premium">
                     <div className="flex justify-between items-center mb-4">
                       <span className="capitalize text-white font-light text-sm">
@@ -146,13 +216,14 @@ export default function ResultsPage() {
                         variant="outline"
                         className="border-white/20 font-light"
                       >
-                        {score}/10
+                        {rating.score}/10
                       </Badge>
                     </div>
                     <Progress
-                      value={(score / 10) * 100}
+                      value={(rating.score / 10) * 100}
                       className="h-1.5 bg-neutral-900"
                     />
+                    <p className="text-neutral-400 text-xs mt-3 font-light leading-relaxed">{rating.justification}</p>
                   </Card>
                 ))}
               </div>
@@ -172,28 +243,6 @@ export default function ResultsPage() {
               </Card>
             </div>
 
-            {/* Missed Opportunities */}
-            {coaching.missed_opportunities && coaching.missed_opportunities.length > 0 && (
-              <>
-                <Separator className="bg-white/5" />
-                <div>
-                  <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider flex items-center gap-2">
-                    Missed Opportunities
-                  </h3>
-                  <div className="space-y-3">
-                    {coaching.missed_opportunities.map((opportunity, i) => (
-                      <Card
-                        key={i}
-                        className="bg-neutral-900/30 border-white/10 p-5 hover:border-white/20 transition-all shadow-premium"
-                      >
-                        <p className="text-neutral-300 leading-relaxed font-light text-sm">{opportunity}</p>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-
             {/* Rhetorical Mistakes */}
             {coaching.rhetorical_mistakes && coaching.rhetorical_mistakes.length > 0 && (
               <>
@@ -202,13 +251,61 @@ export default function ResultsPage() {
                   <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider flex items-center gap-2">
                     Rhetorical Mistakes
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {coaching.rhetorical_mistakes.map((mistake, i) => (
                       <Card
                         key={i}
-                        className="bg-neutral-900/30 border-white/10 p-5 hover:border-white/20 transition-all shadow-premium"
+                        className="bg-orange-950/20 border-orange-500/20 p-6 hover:border-orange-500/30 transition-all shadow-premium"
                       >
-                        <p className="text-neutral-300 leading-relaxed font-light text-sm">{mistake}</p>
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-xs text-orange-400 uppercase tracking-wider font-light">The Mistake</span>
+                            <p className="text-neutral-100 leading-relaxed font-light mt-1">{mistake.mistake}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-orange-400 uppercase tracking-wider font-light">Why It's Problematic</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{mistake.why_problematic}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-orange-400 uppercase tracking-wider font-light">Better Approach</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{mistake.better_approach}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Missed Opportunities */}
+            {coaching.missed_opportunities && coaching.missed_opportunities.length > 0 && (
+              <>
+                <Separator className="bg-white/5" />
+                <div>
+                  <h3 className="text-sm font-light mb-6 text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+                    Missed Opportunities
+                  </h3>
+                  <div className="space-y-4">
+                    {coaching.missed_opportunities.map((opportunity, i) => (
+                      <Card
+                        key={i}
+                        className="bg-yellow-950/20 border-yellow-500/20 p-6 hover:border-yellow-500/30 transition-all shadow-premium"
+                      >
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-xs text-yellow-400 uppercase tracking-wider font-light">What Was Missed</span>
+                            <p className="text-neutral-100 leading-relaxed font-light mt-1">{opportunity.opportunity}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-yellow-400 uppercase tracking-wider font-light">Why It Mattered</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{opportunity.why_it_mattered}</p>
+                          </div>
+                          <div>
+                            <span className="text-xs text-yellow-400 uppercase tracking-wider font-light">How to Exploit It</span>
+                            <p className="text-neutral-300 leading-relaxed font-light text-sm mt-1">{opportunity.how_to_exploit}</p>
+                          </div>
+                        </div>
                       </Card>
                     ))}
                   </div>
